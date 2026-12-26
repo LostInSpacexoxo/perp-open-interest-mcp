@@ -14,3 +14,6 @@ All five tools work over both transports. Scans rank funding, mark/index diverge
 
 ## Test plan
 Run strict typecheck, lint, build, offline MCP client subprocess and SDK loopback tests, and package verification. Check the live test opt-in guard. Provide keyless MCP smoke checks for all venues but do not contact production during development.
+
+## Implementation choices
+Use base asset symbols and linear perpetuals. Approximate USDT and USDC at USD parity. Rank each metric separately and expose coverage. Cap each live plan at 100 USD equivalent and require an empty regular open order list in the relevant product account. Allow at most one submission attempt per process, including ambiguous outcomes. Live HTTP additionally requires a bearer credential. Exercise every signed order adapter through MCP using SDK fetch hooks redirected only in test processes.
