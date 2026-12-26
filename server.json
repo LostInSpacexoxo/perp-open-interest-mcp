@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.LostInSpacexoxo/perp-open-interest-mcp",
+  "description": "Perpetual market analytics and guarded delta hedges across ten exchanges.",
+  "repository": {
+    "url": "https://github.com/LostInSpacexoxo/perp-open-interest-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "perp-open-interest-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
