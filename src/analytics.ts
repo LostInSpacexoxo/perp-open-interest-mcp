@@ -1,5 +1,5 @@
 import { market, numberOf, positive, required } from "./markets.js";
-import { clients, instrument, type Venue } from "./venues.js";
+import { clients, instrument, VenueHttpError, type Venue } from "./venues.js";
 
 // A sample of trades is not an account count. Report both the sample
 // size and its time span, and leave the ratio undefined on a zero denominator.
@@ -69,14 +69,12 @@ async function ratio(exchange: Venue, base: string) {
       return { kind: "accounts", ratio: m.longShortRatio, time: m.timestamp };
     }
     case "bybit": {
-      const { result } = await clients
-        .bybit()
-        .getLongShortRatio({
-          symbol,
-          category: "linear",
-          period: "5min",
-          limit: 1,
-        });
+      const { result } = await clients.bybit().getLongShortRatio({
+        symbol,
+        category: "linear",
+        period: "5min",
+        limit: 1,
+      });
       const m = required(result.list[0]);
       return {
         kind: "accounts",
@@ -87,25 +85,21 @@ async function ratio(exchange: Venue, base: string) {
     case "gateio": {
       const m = required(
         (
-          await clients
-            .gateio()
-            .getFuturesStats({
-              contract: symbol,
-              settle: "usdt",
-              interval: "5m",
-              limit: 1,
-            })
+          await clients.gateio().getFuturesStats({
+            contract: symbol,
+            settle: "usdt",
+            interval: "5m",
+            limit: 1,
+          })
         )[0],
       );
       return { kind: "accounts", ratio: m.lsr_account, time: m.time * 1000 };
     }
     case "htx": {
-      const { data } = await clients
-        .htx()
-        .getLinearSwapNetAccountRatio({
-          contract_code: symbol,
-          period: "5min",
-        });
+      const { data } = await clients.htx().getLinearSwapNetAccountRatio({
+        contract_code: symbol,
+        period: "5min",
+      });
       const m = required(data.list.sort((a, b) => b.ts - a.ts)[0]);
       return {
         kind: "topAccounts",
@@ -114,13 +108,11 @@ async function ratio(exchange: Venue, base: string) {
       };
     }
     case "okx": {
-      const [[time, value]] = await clients
-        .okx()
-        .getLongShortContractRatio({
-          instId: symbol,
-          period: "5m",
-          limit: "1",
-        });
+      const [[time, value]] = await clients.okx().getLongShortContractRatio({
+        instId: symbol,
+        period: "5m",
+        limit: "1",
+      });
       return { kind: "accounts", ratio: value, time };
     }
     case "bitget": {
@@ -249,8 +241,7 @@ async function read(exchange: Venue, symbol: string, mode: Mode): Promise<Row> {
       ...funding,
     };
   } catch (error) {
-    const failure = error as { status?: number; code?: number } | null;
-    const status = failure?.status ?? failure?.code;
+    const status = error instanceof VenueHttpError ? error.status : undefined;
     const reason =
       status === 451 || status === 403
         ? "Access restricted"

@@ -361,3 +361,27 @@ test("live HTTP fails closed on malformed rules, open orders and ambiguous submi
   assert.match((await execute()).content[0].text, /limit reached/);
   assert.equal(mock.requests.filter((r) => r.method === "POST").length, 1);
 });
+
+test("all SDKs distinguish restricted, rate-limited and failed public requests", async (t) => {
+  const { mock, call } = await session(t);
+  for (const [status, reason] of [
+    [451, "Access restricted"],
+    [403, "Access restricted"],
+    [429, "Rate limited"],
+    [503, "Request failed or market unavailable"],
+  ]) {
+    mock.status = status;
+    const { results } = (await call("get_open_interest", { symbol: "BTC" }))
+      .structuredContent;
+    assert.deepEqual(
+      results.map((r) => r.exchange),
+      exchanges,
+    );
+    assert.deepEqual(
+      results.filter((r) => r.status !== "error" || r.reason !== reason),
+      [],
+      String(status),
+    );
+    assert.doesNotMatch(JSON.stringify(results), /sensitive diagnostic/);
+  }
+});

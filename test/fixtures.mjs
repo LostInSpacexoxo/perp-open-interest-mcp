@@ -310,12 +310,17 @@ export async function fixture(t) {
     let data = reply(request, state.busy);
     if (state.change) data = state.change(request, data);
     if (data === undefined) misses.push(host + path);
-    res.writeHead(state.fail ? 503 : data === undefined ? 404 : 200, {
-      "content-type": "application/json",
-    });
+    res.writeHead(
+      state.status ?? (state.fail ? 503 : data === undefined ? 404 : 200),
+      {
+        "content-type": "application/json",
+      },
+    );
     res.end(
       JSON.stringify(
-        state.fail ? { message: "sensitive diagnostic" } : (data ?? {}),
+        state.fail || state.status
+          ? { message: "sensitive diagnostic" }
+          : (data ?? {}),
       ),
     );
   });

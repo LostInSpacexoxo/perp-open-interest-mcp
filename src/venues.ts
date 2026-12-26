@@ -46,13 +46,27 @@ export function instrument(venue: Venue, base: string) {
 }
 
 // The SDK constructs the complete request including signatures and attribution.
+export class VenueHttpError extends Error {
+  constructor(readonly status: number) {
+    super("Exchange HTTP request failed");
+  }
+}
+
 const network = {
-  customFetchFn: (url: string, init: RequestInit) =>
-    fetch(url, {
+  customFetchFn: async (url: string, init: RequestInit) => {
+    const response = await fetch(url, {
       ...init,
       redirect: "error",
       signal: AbortSignal.timeout(8000),
-    }),
+    });
+    // Some SDKs only return the exchange's JSON error code, losing the HTTP
+    // status. Preserve it here without carrying the URL, headers or body.
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw new VenueHttpError(response.status);
+    }
+    return response;
+  },
 };
 export const clients = {
   gateio: (auth: ConstructorParameters<typeof Gate>[0] = {}) =>
