@@ -327,9 +327,10 @@ export async function fixture(t) {
   mock.listen(0, "127.0.0.1");
   await once(mock, "listening");
   state.port = String(mock.address().port);
-  t.after(() => {
+  state.close = () => {
     mock.close();
     mock.closeAllConnections();
-  });
+  };
+  t?.after(state.close);
   return state;
 }

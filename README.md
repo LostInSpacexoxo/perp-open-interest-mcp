@@ -159,3 +159,5 @@ npm run verify:package
 The offline suite starts built CLI processes, performs MCP initialization, discovery and calls on both transports, and checks signed order attribution with ephemeral test credentials and a loopback-only network fixture. Package verification requires npm registry access and tar. It inspects the archive and tests an isolated CLI, ESM and TypeScript installation.
 
 `npm run test:live` exits 2 without opt-in. Where public exchange access is permitted, run `PERP_OI_MCP_LIVE_DATA=1 npm run test:live`. This opens a keyless stdio session for all four read tools across ten venues. It prints per-venue results, identifies restricted or rate-limited responses, and fails on unexpected errors or no usable coverage. Regional blocks and INTX availability can limit coverage. No sandbox credentials or orders are involved.
+
+To exercise the same opt-in checks offline, run `PERP_OI_MCP_LIVE_DATA=1 npm run test:live -- --loopback`. This prints `Loopback fixtures only`, redirects SDK requests in the child process to the local fixture and blocks outbound sockets. Omit `--loopback` only on a host authorized to contact public exchanges.
