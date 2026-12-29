@@ -314,6 +314,9 @@ export async function fixture(t) {
       state.status ?? (state.fail ? 503 : data === undefined ? 404 : 200),
       {
         "content-type": "application/json",
+        ...(state.status >= 300 && state.status < 400
+          ? { location: "http://127.0.0.1:9/moved" }
+          : {}),
       },
     );
     res.end(

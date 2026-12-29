@@ -56,7 +56,8 @@ const network = {
   customFetchFn: async (url: string, init: RequestInit) => {
     const response = await fetch(url, {
       ...init,
-      redirect: "error",
+      // Never follow redirects. A moved public API surfaces as a 3xx status.
+      redirect: "manual",
       signal: AbortSignal.timeout(8000),
     });
     // Some SDKs only return the exchange's JSON error code, losing the HTTP

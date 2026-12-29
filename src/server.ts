@@ -1,9 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import { analytics } from "./analytics.js";
+import { analytics, movedReason } from "./analytics.js";
 import { hedge } from "./hedge.js";
 import { GuardError } from "./orders.js";
-import { exchanges } from "./venues.js";
+import { exchanges, VenueHttpError } from "./venues.js";
 
 const symbol = z
   .string()
@@ -123,7 +123,11 @@ export function server(live: boolean) {
               text:
                 error instanceof GuardError
                   ? error.message
-                  : "Market data or order preflight unavailable",
+                  : error instanceof VenueHttpError &&
+                      error.status >= 300 &&
+                      error.status < 400
+                    ? movedReason(input.exchange, error.status)
+                    : "Market data or order preflight unavailable",
             },
           ],
         };

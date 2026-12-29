@@ -72,10 +72,13 @@ try {
         const unavailable =
           row.status === "error" &&
           ["Access restricted", "Rate limited"].includes(row.reason);
+        // Ratios: no public source in the SDK. Any tool: a moved public API
+        // (e.g. Coinbase INTX now redirects) is reported as unsupported.
         const unsupported =
           row.status === "unsupported" &&
-          name === "get_long_short_ratios" &&
-          row.supported === false;
+          row.supported === false &&
+          (name === "get_long_short_ratios" ||
+            /^Unsupported on /.test(row.reason ?? ""));
         if (!(unsupported || (unavailable && !loopback))) process.exitCode = 1;
       }
     }

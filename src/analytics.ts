@@ -159,6 +159,11 @@ interface Row {
   indexPrice?: number | null;
   basisBps?: number | null;
 }
+export function movedReason(exchange: Venue, status: number) {
+  return exchange === "coinbase"
+    ? `Unsupported on coinbase: the Coinbase International (INTX) public API used by coinbase-api redirects (HTTP ${status}) instead of returning perpetual data`
+    : `Unsupported on ${exchange}: the public API redirects (HTTP ${status}) instead of returning perpetual data`;
+}
 async function read(exchange: Venue, symbol: string, mode: Mode): Promise<Row> {
   const key = { exchange, symbol, instrument: instrument(exchange, symbol) };
   try {
@@ -242,6 +247,13 @@ async function read(exchange: Venue, symbol: string, mode: Mode): Promise<Row> {
     };
   } catch (error) {
     const status = error instanceof VenueHttpError ? error.status : undefined;
+    if (status !== undefined && status >= 300 && status < 400)
+      return {
+        ...key,
+        status: "unsupported",
+        supported: false,
+        reason: movedReason(exchange, status),
+      };
     const reason =
       status === 451 || status === 403
         ? "Access restricted"

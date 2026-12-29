@@ -385,3 +385,34 @@ test("all SDKs distinguish restricted, rate-limited and failed public requests",
     assert.doesNotMatch(JSON.stringify(results), /sensitive diagnostic/);
   }
 });
+
+test("moved public APIs are reported as unsupported, never followed", async (t) => {
+  const { mock, call } = await session(t);
+  mock.status = 301;
+  for (const tool of ["get_open_interest", "get_funding_and_basis"]) {
+    const { results } = (await call(tool, { symbol: "BTC" })).structuredContent;
+    assert.deepEqual(
+      results.map((r) => r.exchange),
+      exchanges,
+    );
+    for (const r of results) {
+      assert.equal(r.status, "unsupported", r.exchange);
+      assert.equal(r.supported, false, r.exchange);
+      assert.match(
+        r.reason,
+        new RegExp("^Unsupported on " + r.exchange + ": .*HTTP 301"),
+      );
+    }
+    assert.match(
+      results.find((r) => r.exchange === "coinbase").reason,
+      /Coinbase International \(INTX\) public API used by coinbase-api redirects/,
+    );
+  }
+  const plan = await call("plan_delta_hedge", {
+    exchange: "coinbase",
+    symbol: "BTC",
+    deltaBase: 0.25,
+  });
+  assert.equal(plan.isError, true);
+  assert.match(plan.content[0].text, /^Unsupported on coinbase: .*HTTP 301/);
+});
